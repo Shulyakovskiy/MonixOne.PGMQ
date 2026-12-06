@@ -44,8 +44,7 @@ internal sealed class QueueJsonSerializer
 
     public QueueEnvelope<T> Deserialize<T>(string body)
     {
-        var envelope =
-            JsonSerializer.Deserialize<QueueEnvelope<T>>(body, _options)
+        var envelope = JsonSerializer.Deserialize<QueueEnvelope<T>>(body, _options)
             ?? throw new QueueException("Queue message envelope is empty.");
         if (string.IsNullOrWhiteSpace(envelope.IdempotencyKey))
         {
@@ -65,8 +64,7 @@ internal sealed class QueueJsonSerializer
 
     public QueueDeadLetterMessage DeserializeDeadLetter(long id, string body)
     {
-        var entry =
-            JsonSerializer.Deserialize<QueueDeadLetterMessage>(body, _options)
+        var entry = JsonSerializer.Deserialize<QueueDeadLetterMessage>(body, _options)
             ?? throw new QueueException("Dead-letter message is empty.");
         return entry with
         {
@@ -85,8 +83,8 @@ internal sealed class QueueJsonSerializer
         var entry =
             JsonNode.Parse(body) as JsonObject ?? new JsonObject { ["originalMessage"] = body };
         entry["queue"] ??= sourceQueue;
-        entry["topic"] ??=
-            GetMessageType(entry["originalMessage"]?.GetValue<string>()) ?? "unknown";
+        entry["topic"] ??= GetMessageType(entry["originalMessage"]?.GetValue<string>())
+            ?? "unknown";
         return entry.ToJsonString(_options);
     }
 

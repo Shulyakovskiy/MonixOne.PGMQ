@@ -24,8 +24,9 @@ public static class PgmqDeploymentScripts
         ArgumentException.ThrowIfNullOrWhiteSpace(fileName);
 
         var resourceName = $"MonixOne.Queue.Pgmq.PgmqScripts.{Version}.{fileName}";
-        using var stream =
-            typeof(PgmqDeploymentScripts).Assembly.GetManifestResourceStream(resourceName)
+        using var stream = typeof(PgmqDeploymentScripts).Assembly.GetManifestResourceStream(
+            resourceName
+        )
             ?? throw new InvalidOperationException(
                 $"Embedded PGMQ deployment script '{fileName}' was not found."
             );
@@ -89,10 +90,9 @@ public static class PgmqDeploymentScripts
 
     private static IReadOnlyDictionary<string, string> ReadPgmqSqlFiles()
     {
-        using var archive =
-            typeof(PgmqDeploymentScripts).Assembly.GetManifestResourceStream(
-                $"MonixOne.Queue.Pgmq.PgmqArchive.{Version}.tar.gz"
-            ) ?? throw new InvalidOperationException("Embedded PGMQ source archive was not found.");
+        using var archive = typeof(PgmqDeploymentScripts).Assembly.GetManifestResourceStream(
+            $"MonixOne.Queue.Pgmq.PgmqArchive.{Version}.tar.gz"
+        ) ?? throw new InvalidOperationException("Embedded PGMQ source archive was not found.");
         using var verifiedArchive = new MemoryStream();
         archive.CopyTo(verifiedArchive);
         verifiedArchive.Position = 0;

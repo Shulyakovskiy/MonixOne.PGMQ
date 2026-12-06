@@ -183,8 +183,7 @@ internal sealed class PgmqWorker<T>(
                 return;
             }
 
-            leaseToken =
-                claim.LeaseToken
+            leaseToken = claim.LeaseToken
                 ?? throw new QueueException("The acquired idempotency claim has no lease token.");
             // Validate the physical delivery before dispatch; a slow read response may already have
             // lost visibility.
@@ -376,8 +375,7 @@ internal sealed class PgmqWorker<T>(
         );
         if (message.ReadCount >= consumer.MaxAttempts)
         {
-            var topic =
-                envelope?.Type
+            var topic = envelope?.Type
                 ?? serializer.GetMessageType(message.Body)
                 ?? typeof(T).GetCustomAttribute<QueueMessageAttribute>()?.Type
                 ?? typeof(T).FullName
