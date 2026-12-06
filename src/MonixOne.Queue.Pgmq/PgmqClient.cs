@@ -31,8 +31,7 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
     )
     {
         ArgumentNullException.ThrowIfNull(transaction);
-        var connection =
-            transaction.Connection
+        var connection = transaction.Connection
             ?? throw new InvalidOperationException(
                 "The caller transaction is not associated with an open connection."
             );
@@ -73,7 +72,9 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
                     cancellationToken: cancellationToken
                 )
             )
-        ).Select(message => message with { ReadStartedTimestamp = readStartedTimestamp }).ToArray();
+        )
+            .Select(message => message with { ReadStartedTimestamp = readStartedTimestamp })
+            .ToArray();
     }
 
     public async Task SendBatchAsync(
@@ -100,8 +101,7 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
     )
     {
         ArgumentNullException.ThrowIfNull(transaction);
-        var connection =
-            transaction.Connection
+        var connection = transaction.Connection
             ?? throw new InvalidOperationException(
                 "The caller transaction is not associated with an open connection."
             );
@@ -189,12 +189,11 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
             "processing",
             requireInvisible: true,
             deadline,
-            table =>
-                $"""
-                    UPDATE {table}
-                    SET vt = LEAST(clock_timestamp() + @visibilityTimeout, @deadline)
-                    WHERE msg_id = @messageId;
-                    """,
+            table => $"""
+                UPDATE {table}
+                SET vt = LEAST(clock_timestamp() + @visibilityTimeout, @deadline)
+                WHERE msg_id = @messageId;
+                """,
             new { visibilityTimeout },
             cancellationToken
         );
@@ -242,14 +241,13 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
             "processing",
             requireInvisible: false,
             deadline: null,
-            table =>
-                $"""
-                    UPDATE {table}
-                    SET vt = GREATEST(clock_timestamp() + @pollingInterval,
-                        (SELECT lease_expires_at FROM monixone_queue.idempotency_keys
-                         WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey))
-                    WHERE msg_id = @messageId;
-                    """,
+            table => $"""
+                UPDATE {table}
+                SET vt = GREATEST(clock_timestamp() + @pollingInterval,
+                    (SELECT lease_expires_at FROM monixone_queue.idempotency_keys
+                     WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey))
+                WHERE msg_id = @messageId;
+                """,
             new { pollingInterval },
             cancellationToken
         );
@@ -276,13 +274,12 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
             leaseToken is null ? null : "processing",
             requireInvisible: false,
             deadline: null,
-            table =>
-                $"""
-                    UPDATE {table} SET vt = clock_timestamp() + @delay WHERE msg_id = @messageId;
-                    DELETE FROM monixone_queue.idempotency_keys
-                    WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey
-                      AND status = 'processing' AND lease_token = @leaseToken;
-                    """,
+            table => $"""
+                UPDATE {table} SET vt = clock_timestamp() + @delay WHERE msg_id = @messageId;
+                DELETE FROM monixone_queue.idempotency_keys
+                WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey
+                  AND status = 'processing' AND lease_token = @leaseToken;
+                """,
             new { delay },
             cancellationToken
         );
@@ -309,16 +306,15 @@ internal sealed class PgmqClient(NpgsqlDataSource dataSource)
             leaseToken is null ? null : "processing",
             requireInvisible: false,
             deadline: null,
-            table =>
-                $"""
-                    SELECT pgmq.send(@deadLetterQueue, @body::jsonb || jsonb_build_object(
-                        'queue', @queue, 'consumerName', @consumerName,
-                        'topic', COALESCE(@body::jsonb->>'topic', 'unknown')));
-                    DELETE FROM {table} WHERE msg_id = @messageId;
-                    DELETE FROM monixone_queue.idempotency_keys
-                    WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey
-                      AND status = 'processing' AND lease_token = @leaseToken;
-                    """,
+            table => $"""
+                SELECT pgmq.send(@deadLetterQueue, @body::jsonb || jsonb_build_object(
+                    'queue', @queue, 'consumerName', @consumerName,
+                    'topic', COALESCE(@body::jsonb->>'topic', 'unknown')));
+                DELETE FROM {table} WHERE msg_id = @messageId;
+                DELETE FROM monixone_queue.idempotency_keys
+                WHERE consumer_name = @consumerName AND idempotency_key = @idempotencyKey
+                  AND status = 'processing' AND lease_token = @leaseToken;
+                """,
             new { deadLetterQueue, body },
             cancellationToken
         );

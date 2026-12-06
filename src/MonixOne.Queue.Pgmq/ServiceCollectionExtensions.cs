@@ -18,16 +18,13 @@ public static class ServiceCollectionExtensions
     {
         ArgumentNullException.ThrowIfNull(configuration);
         var section = configuration.GetSection(PgmqOptions.SectionName);
-        return AddPgmqCore(
-            services,
-            options =>
-            {
-                section.Bind(options);
-                options.ConnectionString ??= configuration.GetConnectionString(
-                    options.ConnectionStringName
-                );
-            }
-        );
+        return AddPgmqCore(services, options =>
+        {
+            section.Bind(options);
+            options.ConnectionString ??= configuration.GetConnectionString(
+                options.ConnectionStringName
+            );
+        });
     }
 
     public static IServiceCollection AddPgmq(
